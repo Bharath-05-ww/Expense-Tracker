@@ -1,0 +1,155 @@
+ * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+ 
+body {
+
+  background: #f9fafb;
+  margin: 0;
+  display: flex; 
+  min-height: 100vh;
+}
+
+
+.main-content {
+  flex: 1;
+  margin-left: 270px; 
+  padding: 20px;
+}
+
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+
+.budget-section {
+  max-width: 1000px;
+  margin: auto;
+}
+
+.budget-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.budget-card {
+  flex: 1 1 200px;
+  background: #fff;
+  padding: 15px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s;
+}
+
+.budget-card:hover {
+  transform: scale(1.02);
+}
+
+.budget-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.progress-bar {
+  width: 100%;
+  background: #f0f0f0;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 18px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #16a34a;
+  text-align: right;
+  padding-right: 5px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  border-radius: 8px 0 0 8px;
+}
+
+.budget-card.over .progress-fill {
+  background: #dc2626;
+}
+
+.budget-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.budget-form input {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 150px;
+}
+
+.add-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+.add-btn:hover {
+  background: #2563eb;
+}
+
+button.delete-btn {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #ef4444;
+  color: #fff;
+  font-size: 12px;
+}
+
+button.delete-btn:hover {
+  background: #b91c1c;
+}
+
+
+select#category {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding: 10px 40px 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="%23666" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+select#category:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+  outline: none;
+}
+
+select#category option {
+  padding: 10px;
+}
+
+

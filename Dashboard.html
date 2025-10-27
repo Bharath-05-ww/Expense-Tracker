@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Expense Tracker</title>
+  <link rel="stylesheet" href="Dashboard.css">
+  <link rel="stylesheet" href="Sidebar.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <div>
+      <div class="logo">
+        <img src="images/asset-allocation.png" alt="">
+      </div>
+
+      <div class="nav-links">
+        <a href="Dashboard.html"><div class="nav-item active">📊 Dashboard</div></a>
+        <a href="Transaction.html"><div class="nav-item">💸 Transactions</div></a>
+        
+        <a href="Budget.html"><div class="nav-item">🧾 Budget/Goals</div></a>
+        <a href="Report.html"> <div class="nav-item">📑 Reports</div></a>
+      </div>
+
+      
+    </div>
+  </div>
+
+  <div class="main-content">
+    <h2 style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+      <span>📊 Dashboard Overview</span>
+      <button onclick="auth.logout()" style="padding:8px 12px; border:none; border-radius:8px; background:#ef4444; color:#fff; cursor:pointer;">Logout</button>
+    </h2>
+
+    
+    <div class="cards">
+      <div class="card">
+        <h3>Total Income</h3>
+        <p id="income">Loading...</p>
+      </div>
+      <div class="card">
+        <h3>Total Expenses</h3>
+        <p id="expense">Loading...</p>
+      </div>
+      <div class="card">
+        <h3>Balance</h3>
+        <p id="balance">Loading...</p>
+      </div>
+    </div>
+
+   
+    <div class="charts">
+      <div class="chart">
+        <h3>📈 Monthly Spending Trend</h3>
+        <canvas id="trendChart"></canvas>
+      </div>
+      <div class="chart">
+        <h3>💰 Expenses by Category</h3>
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const __authed = auth.requireAuth();
+
+async function loadDashboard() {
+  try {
+    const response = await auth.apiFetch("/api/expenses");
+    const expenses = await response.json();
+
+    
+    let totalIncome = 0, totalExpense = 0;
+    const monthlyTrend = {};        
+    const categoryBreakdown = {}; 
+
+   
+    expenses.forEach(exp => {
+      const amount = parseFloat(exp.amount) || 0;
+      const type = (exp.type || "").toLowerCase();
+      const date = exp.date ? new Date(exp.date) : new Date();
+      const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2,'0')}`;
+
+      if (type === "income") totalIncome += amount;
+      else totalExpense += amount;
+
+      if (type === "expense") {
+        monthlyTrend[month] = (monthlyTrend[month] || 0) + amount;
+        categoryBreakdown[exp.category || "Other"] = (categoryBreakdown[exp.category || "Other"] || 0) + amount;
+      }
+    });
+
+    const balance = totalIncome - totalExpense;
+
+    document.getElementById("income").innerText = `₹${totalIncome.toFixed(2)}`;
+    document.getElementById("expense").innerText = `₹${totalExpense.toFixed(2)}`;
+    document.getElementById("balance").innerText = `₹${balance.toFixed(2)}`;
+
+   
+    const sortedMonths = Object.keys(monthlyTrend).sort();
+    const sortedValues = sortedMonths.map(m => monthlyTrend[m]);
+
+    
+    const trendCtx = document.getElementById("trendChart").getContext("2d");
+    new Chart(trendCtx, {
+      type: "line",
+      data: {
+        labels: sortedMonths,
+        datasets: [{
+          label: "Expenses per Month",
+          data: sortedValues,
+          borderColor: "#3b82f6",
+          borderWidth: 2,
+          tension: 0.4,
+          fill: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+
+    
+    const categories = Object.keys(categoryBreakdown);
+    const catValues = categories.map(cat => categoryBreakdown[cat]);
+    const catColors = ["#60a5fa", "#facc15", "#ef4444", "#10b981", "#a855f7", "#f97316", "#8b5cf6"]; // more colors if needed
+
+    const catCtx = document.getElementById("categoryChart").getContext("2d");
+    new Chart(catCtx, {
+      type: "pie",
+      data: {
+        labels: categories,
+        datasets: [{
+          data: catValues,
+          backgroundColor: catColors.slice(0, categories.length)
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: "bottom" } }
+      }
+    });
+
+  } catch (err) {
+    console.error("Error loading dashboard:", err);
+    document.getElementById("income").innerText = "Error";
+    document.getElementById("expense").innerText = "Error";
+    document.getElementById("balance").innerText = "Error";
+  }
+}
+
+if (__authed) loadDashboard();
+</script>
+
+
+
+</body>
+</html>

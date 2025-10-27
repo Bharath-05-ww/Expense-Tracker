@@ -1,0 +1,97 @@
+* {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+
+
+.balances {
+  border-top: 1px solid #334155;
+  padding-top: 15px;
+  margin-top: 20px;
+}
+
+.balance-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin: 5px 0;
+}
+
+.open-balance {
+  display: block;
+  margin-top: 10px;
+  color: #60a5fa;
+  cursor: pointer;
+}
+
+
+.main-content {
+  flex: 1;
+  margin-left: 270px; 
+  padding: 20px;
+  
+}
+
+h2 {
+  margin-bottom: 20px;
+  color: #1e293b;
+}
+
+
+.cards {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background-color: white;
+  flex: 1;
+  min-width: 200px;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+  font-size: 16px;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.card p {
+  font-size: 22px;
+  color: #3b82f6;
+  font-weight: 600;
+}
+
+
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.chart {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.chart h3 {
+  font-size: 16px;
+  margin-bottom: 15px;
+  color: #334155;
+}
+
+canvas {
+  width: 100% !important;
+  height: 300px !important;
+}
+
+

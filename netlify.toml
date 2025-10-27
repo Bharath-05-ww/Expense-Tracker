@@ -1,0 +1,11 @@
+[build]
+  publish = "."
+  command = ""
+
+# Optional: Set correct content types for common assets
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Since this is a multi-page static site (not SPA), no redirects needed.

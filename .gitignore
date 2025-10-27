@@ -1,0 +1,17 @@
+# Dependencies and caches
+node_modules/
+.tmp/
+.cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build outputs (none for pure static, but keep general patterns)
+dist/
+build/
+
+# IDE/editor
+.vscode/
+.idea/
+*.log

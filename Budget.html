@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💰 Budget Tracker</title>
+  <link rel="stylesheet" href="Budget.css">
+  <link rel="stylesheet" href="Sidebar.css">
+</head>
+<body>
+   <div class="sidebar">
+    <div>
+      <div class="logo">
+        <img src="images/asset-allocation.png" alt="">
+      </div>
+
+      <div class="nav-links">
+        <a href="Dashboard.html"><div class="nav-item">📊 Dashboard</div></a>
+        <a href="Transaction.html"><div class="nav-item">💸 Transactions</div></a>
+        
+        <a href="Budget.html"><div class="nav-item active">🧾 Budget/Goals</div></a>
+        <a href="Report.html"><div class="nav-item">📑 Reports</div></a>
+      </div>
+    </div>
+  </div>
+  <div class="main-content">
+  <h1 style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+    <span>💰 Budget Tracker</span>
+    <button onclick="auth.logout()" style="padding:8px 12px; border:none; border-radius:8px; background:#ef4444; color:#fff; cursor:pointer;">Logout</button>
+  </h1>
+
+  <div class="budget-section">
+    <div id="budgetCards" class="budget-cards">
+      
+    </div>
+
+    <form id="budgetForm" class="budget-form">
+      <select id="category" required>
+        <option value="">Select Category</option>
+        <option value="Food">🍔 Food</option>
+        <option value="Transport">🚗 Transport</option>
+        <option value="Shopping">🛍️ Shopping</option>
+        <option value="Health">💊 Health</option>
+        <option value="Entertainment">🎬 Entertainment</option>
+        
+        <option value="Other">📦 Other</option>
+      </select>
+
+      <input type="number" id="budgetAmount" placeholder="Amount" required>
+      <button type="submit" class="add-btn">Add / Update Budget</button>
+    </form>
+  </div>
+  </div>
+  
+  <script src="auth.js"></script>
+  <script>
+    const budgetForm = document.getElementById("budgetForm");
+    const budgetCards = document.getElementById("budgetCards");
+    if (!auth.requireAuth()) { }
+
+    async function loadBudgetsAndCheck() {
+      try {
+        const budgetRes = await auth.apiFetch("/api/budgets");
+        const budgets = await budgetRes.json();
+
+        const expenseRes = await auth.apiFetch("/api/expenses");
+        const expenses = await expenseRes.json();
+
+        
+        const expenseTotals = {};
+        expenses.forEach(exp => {
+          if (exp.type?.toLowerCase() === "expense") {
+            expenseTotals[exp.category] = (expenseTotals[exp.category] || 0) + parseFloat(exp.amount);
+          }
+        });
+
+       
+        budgetCards.innerHTML = "";
+        budgets.forEach(b => {
+          const spent = expenseTotals[b.category] || 0;
+          const percent = Math.min((spent / b.amount) * 100, 100);
+          const over = spent > b.amount;
+
+          const card = document.createElement("div");
+          card.className = `budget-card ${over ? "over" : ""}`;
+          card.innerHTML = `
+            <h3>${b.category}</h3>
+            <p>Budget: ₹${b.amount.toFixed(2)}</p>
+            <p>Spent: ₹${spent.toFixed(2)}</p>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${percent}%;"></div>
+            </div>
+            ${over ? "<p style='color:red;font-weight:bold;'>⚠️ Over Budget!</p>" : ""}
+            <button class="delete-btn" onclick="deleteBudget(${b.id})">Delete</button>
+          `;
+          budgetCards.appendChild(card);
+        });
+      } catch (err) {
+        console.error("Error loading budgets:", err);
+      }
+    }
+
+   
+    budgetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const category = document.getElementById("category").value;
+      const amount = parseFloat(document.getElementById("budgetAmount").value);
+
+      await auth.apiFetch("/api/budgets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, amount })
+      });
+
+      budgetForm.reset();
+      loadBudgetsAndCheck();
+    });
+
+  
+    async function deleteBudget(id) {
+      await auth.apiFetch(`/api/budgets/${id}`, { method: "DELETE" });
+      loadBudgetsAndCheck();
+    }
+
+   
+    loadBudgetsAndCheck();
+  </script>
+</body>
+</html>

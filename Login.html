@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login • Expense Tracker</title>
+  <link rel="stylesheet" href="Budget.css" />
+  <link rel="stylesheet" href="Sidebar.css" />
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      :root { --ease: cubic-bezier(.2,.8,.2,1); }
+    }
+    :root{
+      --bg: #f7fafc;
+      --card: #ffffff;
+      --muted: #475569; /* slate-600 */
+      --text: #0f172a;  /* slate-900 */
+      --primary: #3b82f6;
+      --primary-600: #2563eb;
+      --ring: rgba(59,130,246,.25);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: linear-gradient(180deg, #f7fafc, #edf2f7);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid #e5e7eb; /* gray-200 */
+      box-shadow: 0 10px 30px rgba(15,23,42,.08);
+    }
+    .auth-container h2 {
+      margin: 0 0 18px;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+    .auth-container form { display: flex; flex-direction: column; gap: 12px; }
+    /* More spacing on register form */
+    #registerForm { gap: 18px; }
+    /* Fallback spacing between children to ensure visual gaps */
+    #registerForm > * { margin-bottom: 12px; }
+    #registerForm > *:last-child { margin-bottom: 0; }
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .auth-container input {
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0; /* gray-200 */
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+    }
+    .auth-container input::placeholder { color: #64748b; /* slate-500 */ }
+    .auth-container input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--ring);
+      background: #ffffff;
+    }
+    .input-group { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .auth-container input:invalid { border-color: rgba(239,68,68,.6); }
+    .brand {
+      display:flex; align-items:center; gap:10px; margin-bottom:8px; color: #334155;
+      font-weight:600; letter-spacing:.2px;
+    }
+    .auth-container button {
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, var(--primary), var(--primary-600));
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: .3px;
+      transition: transform .06s var(--ease), filter .2s var(--ease), box-shadow .2s var(--ease);
+      box-shadow: 0 8px 18px rgba(37,99,235,.25);
+    }
+    .auth-container button:hover { filter: brightness(1.05); }
+    .auth-container button:active { transform: translateY(1px); }
+    .secondary-btn {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .switch {
+      margin-top: 10px;
+      display: flex; gap: 8px; align-items: center; justify-content: center;
+      color: #64748b;
+      font-size: 14px;
+    }
+    .switch .link { color: var(--primary); cursor: pointer; text-decoration: none; font-weight: 600; }
+    .auth-container .link { color: var(--primary); cursor: pointer; text-decoration: none; font-weight: 600; }
+    .error { color: var(--danger); font-size: 14px; min-height: 18px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="brand">
+      <img src="images/asset-allocation.png" alt="" style="width:24px;height:24px;"/>
+      Expense Tracker
+    </div>
+    <h2 id="formTitle">Login</h2>
+    <div class="error" id="errorMsg"></div>
+
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" required />
+      <div class="input-group">
+        <input type="password" id="loginPassword" placeholder="Password" required />
+        <button type="button" id="loginPwToggle" class="pw-toggle">Show</button>
+      </div>
+      <button type="submit">Login</button>
+    </form>
+
+    <form id="registerForm" style="display:none;">
+      <input type="text" id="regName" placeholder="Name" required />
+      <input type="email" id="regEmail" placeholder="Email" required />
+      <div class="input-group">
+        <input type="password" id="regPassword" placeholder="Password" required />
+        <button type="button" id="regPwToggle" class="pw-toggle">Show</button>
+      </div>
+      <button type="submit">Create account</button>
+    </form>
+
+    <div class="link" id="toggleLink">Don't have an account? Register</div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const toggleLink = document.getElementById('toggleLink');
+    const formTitle = document.getElementById('formTitle');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // If already logged in, go to Dashboard
+    if (auth.getAccessToken()) {
+      location.href = 'Dashboard.html';
+    }
+
+    toggleLink.addEventListener('click', () => {
+      const loginVisible = loginForm.style.display !== 'none';
+      loginForm.style.display = loginVisible ? 'none' : 'flex';
+      registerForm.style.display = loginVisible ? 'flex' : 'none';
+      formTitle.textContent = loginVisible ? 'Register' : 'Login';
+      toggleLink.textContent = loginVisible ? 'Already have an account? Login' : "Don't have an account? Register";
+      errorMsg.textContent = '';
+    });
+
+    // Password visibility toggles
+    function bindPwToggle(btnId, inputId){
+      const btn = document.getElementById(btnId);
+      const inp = document.getElementById(inputId);
+      if (!btn || !inp) return;
+      btn.addEventListener('click', () => {
+        const isPw = inp.type === 'password';
+        inp.type = isPw ? 'text' : 'password';
+        btn.textContent = isPw ? 'Hide' : 'Show';
+      });
+    }
+    bindPwToggle('loginPwToggle','loginPassword');
+    bindPwToggle('regPwToggle','regPassword');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      try {
+        const res = await fetch(`${auth.API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if (!res.ok) {
+          errorMsg.textContent = 'Invalid email or password';
+          return;
+        }
+        const data = await res.json();
+        auth.setTokens(data);
+        location.href = 'Dashboard.html';
+      } catch (err) {
+        errorMsg.textContent = 'Network error. Please try again.';
+      }
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      try {
+        const res = await fetch(`${auth.API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        if (!res.ok) {
+          errorMsg.textContent = 'Registration failed';
+          return;
+        }
+        // Auto-login after register
+        const loginRes = await fetch(`${auth.API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if (!loginRes.ok) {
+          errorMsg.textContent = 'Registered, but login failed. Try logging in.';
+          return;
+        }
+        const data = await loginRes.json();
+        auth.setTokens(data);
+        location.href = 'Dashboard.html';
+      } catch (err) {
+        errorMsg.textContent = 'Network error. Please try again.';
+      }
+    });
+  </script>
+</body>
+</html>

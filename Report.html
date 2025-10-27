@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Report</title>
+  <link rel="stylesheet" href="Report.css" />
+  <link rel="stylesheet" href="Sidebar.css">
+</head>
+<body>
+  
+   <div class="sidebar">
+    <div>
+      <div class="logo">
+        <img src="images/asset-allocation.png" alt="">
+      </div>
+
+      <div class="nav-links">
+        <a href="Dashboard.html"><div class="nav-item">📊 Dashboard</div></a>
+        <a href="Transaction.html"><div class="nav-item">💸 Transactions</div></a>
+        
+        <a href="Budget.html"><div class="nav-item">🧾 Budget/Goals</div></a>
+        <a href="Report.html"><div class="nav-item active">📑 Reports</div></a>
+      </div>
+    </div>
+  </div>
+  <div class="main-content">
+  <h1 style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+    <span>📊 Expense & Income Report</span>
+    <button onclick="auth.logout()" style="padding:8px 12px; border:none; border-radius:8px; background:#ef4444; color:#fff; cursor:pointer; font-size:1rem; line-height:1;">Logout</button>
+  </h1>
+
+  <div class="summary">
+    <p>Total Income: ₹<span id="totalIncome">0.00</span></p>
+    <p>Total Expense: ₹<span id="totalExpense">0.00</span></p>
+    <p>Net Balance: ₹<span id="netBalance">0.00</span></p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Amount (₹)</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody id="reportTable">
+     
+    </tbody>
+  </table>
+
+  <div class="button-container">
+  <button id="downloadReport">⬇️ Download PDF</button>
+  <button id="downloadExcel">⬇️ Export Excel</button>
+</div>
+
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script src="auth.js"></script>
+  <script>
+async function loadReport() {
+  if (!auth.requireAuth()) return;
+  try {
+    const response = await auth.apiFetch("/api/expenses");
+
+    console.log("Fetch response:", response);
+
+    if (!response.ok) {
+      console.error("Failed to fetch expenses:", response.status, response.statusText);
+      return;
+    }
+
+    const data = await response.json();
+    console.log("Fetched data:", data); 
+
+    
+    const expenses = Array.isArray(data) ? data : data.expenses || [];
+    console.log("Expenses array:", expenses);
+
+    const reportTable = document.getElementById("reportTable");
+    reportTable.innerHTML = ""; 
+
+    let totalIncome = 0, totalExpense = 0;
+
+    expenses.forEach(exp => {
+      const row = document.createElement("tr");
+      const amount = parseFloat(exp.amount) || 0;
+      const typeClass = exp.type && exp.type.toLowerCase() === "income" ? "income" : "expense";
+
+      if (exp.type && exp.type.toLowerCase() === "income") totalIncome += amount;
+      else totalExpense += amount;
+
+      row.innerHTML = `
+        <td>${exp.title || "-"}</td>
+        <td>${amount.toFixed(2)}</td>
+        <td>${exp.category || "-"}</td>
+        <td>${exp.date || "-"}</td>
+        <td class="${typeClass}">${exp.type || "-"}</td>
+        <td>${exp.notes || "-"}</td>
+      `;
+      reportTable.appendChild(row);
+    });
+
+    document.getElementById("totalIncome").textContent = totalIncome.toFixed(2);
+    document.getElementById("totalExpense").textContent = totalExpense.toFixed(2);
+    document.getElementById("netBalance").textContent = (totalIncome - totalExpense).toFixed(2);
+
+  } catch (err) {
+    console.error("Error loading report:", err);
+  }
+}
+
+
+document.getElementById("downloadReport").addEventListener("click", () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.text("Expense & Income Report", 70, 15);
+  doc.text(`Total Income: ₹${document.getElementById("totalIncome").textContent}`, 20, 30);
+  doc.text(`Total Expense: ₹${document.getElementById("totalExpense").textContent}`, 20, 40);
+  doc.text(`Net Balance: ₹${document.getElementById("netBalance").textContent}`, 20, 50);
+
+  let y = 70;
+  document.querySelectorAll("#reportTable tr").forEach(r => {
+    const line = Array.from(r.cells).map(td => td.textContent).join(" | ");
+    doc.text(line, 10, y);
+    y += 10;
+  });
+
+  doc.save("Expense_Report.pdf");
+});
+
+document.getElementById("downloadExcel").addEventListener("click", () => {
+  const table = document.getElementById("reportTable");
+  const data = [];
+
+  
+  data.push(["Title", "Amount (₹)", "Category", "Date", "Type", "Notes"]);
+
+  
+  table.querySelectorAll("tr").forEach(tr => {
+    const row = Array.from(tr.cells).map(td => td.textContent.trim());
+    data.push(row);
+  });
+
+  
+  const worksheet = XLSX.utils.aoa_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Report");
+  XLSX.writeFile(workbook, "Expense_Report.xlsx");
+});
+
+loadReport();
+</script>
+
+</body>
+</html>
